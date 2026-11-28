@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: criticae
+
+  # Conexão com o PostgreSQL local.
+  # DB_PASSWORD vem de variável de ambiente; se não existir, usa o valor após os ":".
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/criticae
+    username: postgres
+    password: ${DB_PASSWORD:troque_aqui}
+
+  # Executa schema.sql (cria tabelas) e depois data.sql (dados iniciais) ao subir.
+  sql:
+    init:
+      mode: always
+  
+  # Tamanho máximo do pôster enviado por arquivo (o padrão do Spring é 1MB).
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB

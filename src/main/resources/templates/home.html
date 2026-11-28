@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ranking')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <h1>🏆 Filmes mais bem avaliados</h1>
+    <p class="dica">Só entram filmes com pelo menos 3 avaliações.</p>
+
+    <!-- Se o ranking estiver vazio, mostra aviso -->
+    <p th:if="${#lists.isEmpty(ranking)}">Ainda não há filmes suficientes avaliados.</p>
+
+    <table th:unless="${#lists.isEmpty(ranking)}">
+        <thead>
+        <tr><th>#</th><th>Filme</th><th>Ano</th><th>Média</th><th>Avaliações</th></tr>
+        </thead>
+        <tbody>
+        <!-- iter.count = posição (1, 2, 3...) -->
+        <tr th:each="r, iter : ${ranking}">
+            <td th:text="${iter.count}"></td>
+            <td><a th:href="@{/filmes/{id}(id=${r.id()})}" th:text="${r.titulo()}"></a></td>
+            <td th:text="${r.ano()}"></td>
+            <td><strong th:text="${#numbers.formatDecimal(r.media(), 1, 2)}"></strong> ★</td>
+            <td th:text="${r.totalAvaliacoes()}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

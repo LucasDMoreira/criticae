@@ -1,0 +1,109 @@
+package com.ads.criticae.service;
+
+import com.ads.criticae.exception.RegraNegocioException;
+import com.ads.criticae.model.Usuario;
+import com.ads.criticae.repository.UsuarioRepository;
+import com.ads.criticae.util.SenhaUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+/** Regras de usuário: listar, entrar (e-mail + senha) e cadastrar (com senha). */
+@Service
+public class UsuarioService {
+
+    private static final int SENHA_MIN = 6;
+    private static final int SENHA_MAX = 100;
+
+    private final UsuarioRepository repository;
+
+    public UsuarioService(UsuarioRepository repository) {
+        this.repository = repository;
+    }
+
+    public List<Usuario> listar() {
+        return repository.findAll();
+    }
+
+    /**
+     * Login: confere e-mail e senha.
+     * A mensagem de erro é a mesma nos dois casos (e-mail inexistente ou senha errada),
+     * para não revelar a quem está de fora quais e-mails têm conta.
+     */
+    @Transactional
+    public Usuario entrar(String email, String senha) {
+        String emailLimpo = normalizar(email);
+        if (emailLimpo.isEmpty() || senha == null || senha.isEmpty()) {
+            throw new RegraNegocioException("Informe o e-mail e a senha");
+        }
+
+        Usuario usuario = repository.findByEmailIgnoreCase(emailLimpo)
+                .orElseThrow(() -> new RegraNegocioException("E-mail ou senha incorretos"));
+
+        // CONTA ANTIGA (criada antes da senha existir): a primeira senha digitada vira a
+        // senha da conta. Solução TEMPORÁRIA de migração; remova este bloco quando
+        // todas as contas antigas tiverem senha.
+        if (usuario.getSenhaHash() == null) {
+            validarSenha(senha);
+            usuario.setSenhaHash(SenhaUtil.gerarHash(senha));
+            return repository.save(usuario);
+        }
+
+        if (!SenhaUtil.conferir(senha, usuario.getSenhaHash())) {
+            throw new RegraNegocioException("E-mail ou senha incorretos");
+        }
+        return usuario;
+    }
+
+    /** Cadastro com nome, e-mail e senha (com confirmação). */
+    @Transactional
+    public Usuario cadastrar(String nome, String email, String senha, String confirmacao) {
+        if (nome == null || nome.isBlank()) {
+            throw new RegraNegocioException("O nome é obrigatório");
+        }
+        if (nome.trim().length() > 100) {
+            throw new RegraNegocioException("O nome deve ter no máximo 100 caracteres");
+        }
+
+        String emailLimpo = normalizar(email);
+        // Validação simples de formato: algo@algo.algo, sem espaços
+        if (!emailLimpo.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            throw new RegraNegocioException("E-mail inválido");
+        }
+        if (emailLimpo.length() > 150) {
+            throw new RegraNegocioException("O e-mail deve ter no máximo 150 caracteres");
+        }
+
+        validarSenha(senha);
+        if (!senha.equals(confirmacao)) {
+            throw new RegraNegocioException("As senhas não conferem");
+        }
+
+        // Regra: e-mail único (o UNIQUE do banco é a segunda barreira)
+        if (repository.findByEmailIgnoreCase(emailLimpo).isPresent()) {
+            throw new RegraNegocioException("Já existe uma conta com esse e-mail");
+        }
+
+        Usuario u = new Usuario();
+        u.setNome(nome.trim());
+        u.setEmail(emailLimpo);
+        u.setSenhaHash(SenhaUtil.gerarHash(senha)); // só o hash é gravado
+        return repository.save(u);
+    }
+
+    /** Regra de tamanho da senha. */
+    private void validarSenha(String senha) {
+        if (senha == null || senha.length() < SENHA_MIN) {
+            throw new RegraNegocioException("A senha deve ter pelo menos " + SENHA_MIN + " caracteres");
+        }
+        if (senha.length() > SENHA_MAX) {
+            throw new RegraNegocioException("A senha deve ter no máximo " + SENHA_MAX + " caracteres");
+        }
+    }
+
+    /** Remove espaços e deixa em minúsculas, para "Ana@Email.com " = "ana@email.com". */
+    private String normalizar(String email) {
+        return email == null ? "" : email.trim().toLowerCase();
+    }
+}

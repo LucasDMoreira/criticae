@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Fragmento do <head>: recebe o título da página como parâmetro -->
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | Criticae'">Criticae</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+
+<body>
+
+<!-- Menu superior: navegação + usuário logado e botão Sair -->
+<header th:fragment="menu" class="topo">
+    <a th:href="@{/}" class="logo">🎬 Criticae</a>
+    <nav>
+        <a th:href="@{/}">Ranking</a>
+        <a th:href="@{/filmes}">Filmes</a>
+        <a th:href="@{/generos}">Gêneros</a>
+    </nav>
+
+    <!-- Logout é POST (altera estado da sessão) -->
+    <form th:action="@{/logout}" method="post" class="usuario-atual">
+        <span>Olá, <strong th:text="${usuarioAtualNome}"></strong></span>
+        <button type="submit">Sair</button>
+    </form>
+</header>
+
+<!-- Mensagens: "sucesso" e "erro" vêm dos controllers (flash ou model) -->
+<div th:fragment="mensagens">
+    <p class="msg sucesso" th:if="${sucesso}" th:text="${sucesso}"></p>
+    <p class="msg erro" th:if="${erro}" th:text="${erro}"></p>
+</div>
+
+</body>
+</html>

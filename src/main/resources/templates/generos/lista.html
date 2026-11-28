@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gêneros')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main>
+    <h1>Gêneros</h1>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <!-- Formulário: serve para cadastrar e para editar (th:object = objeto "genero") -->
+    <form th:action="@{/generos/salvar}" th:object="${genero}" method="post" class="filtros">
+        <input type="hidden" th:field="*{id}">
+        <input type="text" th:field="*{nome}" placeholder="Nome do gênero" maxlength="50" required>
+        <button type="submit" th:text="${genero.id == null} ? 'Adicionar' : 'Salvar alteração'"></button>
+        <a th:if="${genero.id != null}" th:href="@{/generos}">Cancelar</a>
+    </form>
+
+    <table>
+        <thead><tr><th>Nome</th><th>Ações</th></tr></thead>
+        <tbody>
+        <tr th:each="g : ${generos}">
+            <td th:text="${g.nome}"></td>
+            <td class="acoes">
+                <a th:href="@{/generos/{id}/editar(id=${g.id})}">Editar</a>
+                <form th:action="@{/generos/{id}/excluir(id=${g.id})}" method="post"
+                      onsubmit="return confirm('Excluir este gênero?')">
+                    <button type="submit" class="perigo">Excluir</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

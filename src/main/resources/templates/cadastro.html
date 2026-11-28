@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cadastro')}"></head>
+<body>
+<main class="caixa-login">
+    <h1>Criar conta</h1>
+
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+        <form th:action="@{/cadastro}" method="post" class="formulario">
+        <label>Nome
+            <input type="text" name="nome" th:value="${nome}" maxlength="100" required autofocus>
+        </label>
+        <label>E-mail
+            <input type="email" name="email" th:value="${email}" maxlength="150"
+                   autocomplete="username" required>
+        </label>
+        <label>Senha (mínimo 6 caracteres)
+            <input type="password" name="senha" minlength="6" maxlength="100"
+                   autocomplete="new-password" required>
+        </label>
+        <label>Confirmar senha
+            <input type="password" name="confirmacao" minlength="6" maxlength="100"
+                   autocomplete="new-password" required>
+        </label>
+        <button type="submit">Cadastrar e entrar</button>
+    </form>
+
+    <p>Já tem conta? <a th:href="@{/login}">Entrar</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Editar avaliação')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main>
+    <h1>Editar avaliação</h1>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <form th:action="@{/avaliacoes/{id}/atualizar(id=${avaliacao.id})}" method="post" class="formulario">
+        <label>Nota:
+            <select name="nota" required>
+                <!-- Deixa selecionada a nota atual da avaliação -->
+                <option th:each="n : ${#numbers.sequence(5, 1)}"
+                        th:value="${n}" th:text="${n}"
+                        th:selected="${n == avaliacao.nota}"></option>
+            </select>
+        </label>
+        <label>Comentário:
+            <textarea name="comentario" rows="4" th:text="${avaliacao.comentario}"></textarea>
+        </label>
+        <button type="submit">Salvar</button>
+        <a th:href="@{/filmes/{id}(id=${avaliacao.filmeId})}">Cancelar</a>
+    </form>
+</main>
+</body>
+</html>

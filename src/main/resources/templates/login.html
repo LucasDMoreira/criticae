@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entrar')}"></head>
+<body>
+<main class="caixa-login">
+    <h1>🎬 Criticae</h1>
+        <p class="dica">Entre com o seu e-mail e a senha.</p>
+
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <form th:action="@{/login}" method="post" class="formulario">
+        <label>E-mail
+            <input type="email" name="email" th:value="${email}"
+                   placeholder="voce@email.com" autocomplete="username" required autofocus>
+        </label>
+        <label>Senha
+            <!-- type="password" esconde o que é digitado -->
+            <input type="password" name="senha" autocomplete="current-password" required>
+        </label>
+        <button type="submit">Entrar</button>
+    </form>
+
+    <p>Ainda não tem conta? <a th:href="@{/cadastro}">Cadastre-se</a></p>
+</main>
+</body>
+</html>

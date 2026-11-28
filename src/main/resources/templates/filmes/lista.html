@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Filmes')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <h1>Filmes</h1>
+
+    <!-- Formulário de busca (GET: os filtros aparecem na URL) -->
+    <form th:action="@{/filmes}" method="get" class="filtros">
+        <input type="text" name="titulo" placeholder="Buscar por título" th:value="${titulo}">
+        <select name="generoId">
+            <option value="">Todos os gêneros</option>
+            <option th:each="g : ${generos}" th:value="${g.id}" th:text="${g.nome}"
+                    th:selected="${g.id == generoId}"></option>
+        </select>
+        <button type="submit">Buscar</button>
+        <a th:href="@{/filmes}">Limpar</a>
+        <a th:href="@{/filmes/novo}" class="botao">+ Novo filme</a>
+    </form>
+
+    <p th:if="${#lists.isEmpty(filmes)}">Nenhum filme encontrado.</p>
+
+    <table th:unless="${#lists.isEmpty(filmes)}">
+        <thead>
+        <tr><th>Título</th><th>Ano</th><th>Gêneros</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="f : ${filmes}">
+            <td><a th:href="@{/filmes/{id}(id=${f.id})}" th:text="${f.titulo}"></a></td>
+            <td th:text="${f.ano}"></td>
+            <td>
+                <!-- Troca cada id de gênero pelo nome usando o mapa generoNomes -->
+                <span class="tag" th:each="g : ${f.generos}"
+                      th:text="${generoNomes.get(g.generoId())}"></span>
+            </td>
+            <td class="acoes">
+                <a th:href="@{/filmes/{id}/editar(id=${f.id})}">Editar</a>
+                <!-- Exclusão é POST (nunca por link) e pede confirmação -->
+                <form th:action="@{/filmes/{id}/excluir(id=${f.id})}" method="post"
+                      onsubmit="return confirm('Excluir este filme e suas avaliações?')">
+                    <button type="submit" class="perigo">Excluir</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

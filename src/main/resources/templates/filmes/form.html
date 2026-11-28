@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Filme')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main>
+    <h1 th:text="${filme.id == null} ? 'Novo filme' : 'Editar filme'"></h1>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <form th:action="@{/filmes/salvar}" method="post" enctype="multipart/form-data" class="formulario">
+        <!-- id escondido: vazio = novo filme; preenchido = edição -->
+        <input type="hidden" name="id" th:value="${filme.id}">
+
+        <label>Título *
+            <input type="text" name="titulo" th:value="${filme.titulo}" maxlength="200" required>
+        </label>
+
+        <label>Ano *
+            <input type="number" name="ano" th:value="${filme.ano}" min="1888" required>
+        </label>
+
+        <label>Duração (minutos)
+            <input type="number" name="duracao" th:value="${filme.duracao}" min="1">
+        </label>
+
+            <!-- Pôster: URL, arquivo PNG, ou os dois (o arquivo tem prioridade na exibição) -->
+        <fieldset class="bloco-poster">
+            <legend>Pôster</legend>
+
+            <!-- Prévia do que está salvo (só na edição) -->
+            <img class="poster-previa" th:if="${temPoster}"
+                th:src="@{/filmes/{id}/poster(id=${filme.id})}" alt="Pôster atual">
+            <img class="poster-previa" th:if="${!temPoster and filme.posterUrl != null}"
+                th:src="${filme.posterUrl}" alt="Pôster atual" referrerpolicy="no-referrer">
+
+            <label>Enviar imagem (PNG, até 2MB)
+                <input type="file" name="poster" accept="image/png">
+            </label>
+
+            <label>ou informar a URL da imagem
+                <input type="url" name="posterUrl" th:value="${filme.posterUrl}"
+                    maxlength="500" placeholder="https://">
+            </label>
+
+            <p class="dica">Se enviar o arquivo e a URL, o arquivo é o que aparece.</p>
+
+            <!-- Só aparece se o filme já tem um PNG enviado -->
+            <label class="remover-poster" th:if="${temPoster}">
+                <input type="checkbox" name="removerPoster" value="true">
+                Remover o PNG atual
+            </label>
+        </fieldset>
+
+        <label>Sinopse
+            <textarea name="sinopse" rows="4" th:text="${filme.sinopse}"></textarea>
+        </label>
+
+        <fieldset>
+            <legend>Gêneros</legend>
+            <!-- Cada checkbox envia generoIds=<id>; marcados = os que o filme já tem -->
+            <label class="check" th:each="g : ${generos}">
+                <input type="checkbox" name="generoIds"
+                       th:value="${g.id}"
+                       th:checked="${selecionados.contains(g.id)}">
+                <span th:text="${g.nome}"></span>
+            </label>
+        </fieldset>
+
+        <button type="submit">Salvar</button>
+        <a th:href="@{/filmes}">Cancelar</a>
+    </form>
+</main>
+</body>
+</html>

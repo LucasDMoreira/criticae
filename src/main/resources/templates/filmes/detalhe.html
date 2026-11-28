@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${filme.titulo})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <!-- ===== Dados do filme ===== -->
+    <section class="filme">
+            <!-- PNG do banco tem prioridade; sem ele, usa a URL. Sem nenhum dos dois, não mostra nada. -->
+            <img th:if="${temPoster or (filme.posterUrl != null and !#strings.isEmpty(filme.posterUrl))}"
+                th:src="${temPoster} ? @{/filmes/{id}/poster(id=${filme.id})} : ${filme.posterUrl}"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+                alt="Pôster" class="poster">
+        <div>
+            <h1 th:text="${filme.titulo} + ' (' + ${filme.ano} + ')'"></h1>
+            <p th:if="${filme.duracao != null}" th:text="${filme.duracao} + ' min'"></p>
+            <p>
+                <span class="tag" th:each="g : ${filme.generos}"
+                      th:text="${generoNomes.get(g.generoId())}"></span>
+            </p>
+            <p th:text="${filme.sinopse}"></p>
+
+            <!-- Média calculada no controller (null = sem avaliações) -->
+            <p th:if="${media != null}">
+                Média: <strong th:text="${#numbers.formatDecimal(media, 1, 2)}"></strong> ★
+                (<span th:text="${#lists.size(avaliacoes)}"></span> avaliações)
+            </p>
+            <p th:if="${media == null}">Ainda sem avaliações.</p>
+
+            <a th:href="@{/filmes/{id}/editar(id=${filme.id})}">Editar filme</a> ·
+            <a th:href="@{/filmes}">Voltar</a>
+        </div>
+    </section>
+
+    <!-- ===== Nova avaliação ===== -->
+    <section>
+        <h2>Avaliar</h2>
+
+        <p th:if="${usuarioAtualId != null and jaAvaliou}">Você já avaliou este filme.</p>
+
+        <!-- O formulário só aparece com usuário escolhido e filme ainda não avaliado por ele -->
+        <form th:if="${usuarioAtualId != null and !jaAvaliou}"
+              th:action="@{/filmes/{id}/avaliacoes(id=${filme.id})}" method="post">
+            <label>Nota:
+                <select name="nota" required>
+                    <option value="5">5 - Excelente</option>
+                    <option value="4">4 - Muito bom</option>
+                    <option value="3">3 - Bom</option>
+                    <option value="2">2 - Regular</option>
+                    <option value="1">1 - Ruim</option>
+                </select>
+            </label>
+            <label>Comentário:
+                <textarea name="comentario" rows="3"></textarea>
+            </label>
+            <button type="submit">Publicar</button>
+        </form>
+    </section>
+
+    <!-- ===== Lista de avaliações ===== -->
+    <section>
+        <h2>Críticas</h2>
+        <p th:if="${#lists.isEmpty(avaliacoes)}">Seja o primeiro a avaliar!</p>
+
+        <article class="critica" th:each="a : ${avaliacoes}">
+            <strong th:text="${usuarioNomes.get(a.usuarioId)}"></strong>
+            <!-- '★'.repeat(n) desenha n estrelas -->
+            <span class="estrelas" th:text="${'★'.repeat(a.nota)}"></span>
+            <small th:text="${#temporals.format(a.data, 'dd/MM/yyyy HH:mm')}"></small>
+            <p th:text="${a.comentario}"></p>
+
+            <!-- Editar/excluir aparecem só para o autor -->
+            <div class="acoes" th:if="${a.usuarioId == usuarioAtualId}">
+                <a th:href="@{/avaliacoes/{id}/editar(id=${a.id})}">Editar</a>
+                <form th:action="@{/avaliacoes/{id}/excluir(id=${a.id})}" method="post"
+                      onsubmit="return confirm('Excluir sua avaliação?')">
+                    <button type="submit" class="perigo">Excluir</button>
+                </form>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>
