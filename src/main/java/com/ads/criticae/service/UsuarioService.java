@@ -2,14 +2,15 @@ package com.ads.criticae.service;
 
 import com.ads.criticae.exception.RegraNegocioException;
 import com.ads.criticae.model.Usuario;
+import com.ads.criticae.repository.UsuarioNomeRepository;
 import com.ads.criticae.repository.UsuarioRepository;
 import com.ads.criticae.util.SenhaUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.Map;
 
-/** Regras de usuário: listar, entrar (e-mail + senha) e cadastrar (com senha). */
+/** Regras de usuário: entrar (e-mail + senha), cadastrar (com senha) e nomes dos autores. */
 @Service
 public class UsuarioService {
 
@@ -17,13 +18,16 @@ public class UsuarioService {
     private static final int SENHA_MAX = 100;
 
     private final UsuarioRepository repository;
+    private final UsuarioNomeRepository nomeRepository;
 
-    public UsuarioService(UsuarioRepository repository) {
+    public UsuarioService(UsuarioRepository repository, UsuarioNomeRepository nomeRepository) {
         this.repository = repository;
+        this.nomeRepository = nomeRepository;
     }
 
-    public List<Usuario> listar() {
-        return repository.findAll();
+    /** Mapa id -> nome dos usuários que avaliaram o filme (para exibir o autor de cada crítica). */
+    public Map<Long, String> nomesDosAutores(Long filmeId) {
+        return nomeRepository.nomesDosAutores(filmeId);
     }
 
     /**

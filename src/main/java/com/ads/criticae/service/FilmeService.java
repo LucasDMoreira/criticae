@@ -52,10 +52,6 @@ public class FilmeService {
         return repository.buscarPorTitulo(titulo);
     }
 
-    public List<Filme> buscarPorGenero(Long generoId) {
-        return repository.buscarPorGenero(generoId);
-    }
-
     public Filme buscar(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new RegraNegocioException("Filme não encontrado"));

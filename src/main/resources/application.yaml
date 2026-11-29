@@ -7,7 +7,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost/criticae
     username: postgres
-    password: ${DB_PASSWORD:troque_aqui}
+    password: ${DB_PASSWORD:teste_aqui}
 
   # Executa schema.sql (cria tabelas) e depois data.sql (dados iniciais) ao subir.
   sql:

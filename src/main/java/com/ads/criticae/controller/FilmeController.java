@@ -5,7 +5,6 @@ import com.ads.criticae.model.Avaliacao;
 import com.ads.criticae.model.Filme;
 import com.ads.criticae.model.Genero;
 import com.ads.criticae.model.GeneroRef;
-import com.ads.criticae.model.Usuario;
 import com.ads.criticae.service.AvaliacaoService;
 import com.ads.criticae.service.FilmeService;
 import com.ads.criticae.service.GeneroService;
@@ -91,7 +90,7 @@ public class FilmeController {
         model.addAttribute("media", filmeService.mediaDoFilme(id)); // calculada no banco (null = sem avaliações)
         model.addAttribute("jaAvaliou", jaAvaliou);
         model.addAttribute("generoNomes", mapaGeneros());
-        model.addAttribute("usuarioNomes", mapaUsuarios()); // id -> nome do autor da crítica
+        model.addAttribute("usuarioNomes", usuarioService.nomesDosAutores(id)); // id -> nome, só dos autores
         model.addAttribute("temPoster", filmeService.temPoster(id)); // há PNG enviado?
         return "filmes/detalhe";
     }
@@ -187,11 +186,5 @@ public class FilmeController {
     private Map<Long, String> mapaGeneros() {
         return generoService.listar().stream()
                 .collect(Collectors.toMap(Genero::getId, Genero::getNome));
-    }
-
-    /** Mapa id -> nome dos usuários, para mostrar o autor de cada avaliação. */
-    private Map<Long, String> mapaUsuarios() {
-        return usuarioService.listar().stream()
-                .collect(Collectors.toMap(Usuario::getId, Usuario::getNome));
     }
 }
