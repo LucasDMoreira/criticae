@@ -17,12 +17,14 @@
     <nav>
         <a th:href="@{/}">Ranking</a>
         <a th:href="@{/filmes}">Filmes</a>
-        <a th:href="@{/generos}">Gêneros</a>
+        <!-- Gerenciar gêneros: só admin -->
+        <a th:if="${usuarioAdmin}" th:href="@{/generos}">Gêneros</a>
     </nav>
 
     <!-- Logout é POST (altera estado da sessão) -->
     <form th:action="@{/logout}" method="post" class="usuario-atual">
         <span>Olá, <strong th:text="${usuarioAtualNome}"></strong></span>
+        <span class="tag" th:if="${usuarioAdmin}">admin</span>
         <button type="submit">Sair</button>
     </form>
 </header>

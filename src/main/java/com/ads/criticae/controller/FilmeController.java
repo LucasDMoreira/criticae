@@ -24,11 +24,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** CRUD de filmes: listar (com busca e filtro), detalhe, criar, editar, excluir e pôster. */
+/**
+ * Filmes. Listar e ver detalhe: qualquer usuário logado.
+ * Criar, editar e excluir: só admin (barrado pelo AdminInterceptor, ver WebConfig).
+ */
 @Controller
 @RequestMapping("/filmes")
 public class FilmeController {
@@ -79,9 +81,6 @@ public class FilmeController {
         Filme filme = filmeService.buscar(id); // lança RegraNegocioException se não existir
         List<Avaliacao> avaliacoes = avaliacaoService.listarPorFilme(id);
 
-        // Média calculada na hora a partir das notas (vazio se não há avaliações)
-        OptionalDouble media = avaliacoes.stream().mapToInt(Avaliacao::getNota).average();
-
         // O usuário atual já avaliou? Se sim, o formulário de nova avaliação não aparece.
         Long usuarioAtualId = (Long) session.getAttribute(GlobalControllerAdvice.SESSAO_USUARIO);
         boolean jaAvaliou = usuarioAtualId != null
@@ -89,7 +88,7 @@ public class FilmeController {
 
         model.addAttribute("filme", filme);
         model.addAttribute("avaliacoes", avaliacoes);
-        model.addAttribute("media", media.isPresent() ? Double.valueOf(media.getAsDouble()) : null);
+        model.addAttribute("media", filmeService.mediaDoFilme(id)); // calculada no banco (null = sem avaliações)
         model.addAttribute("jaAvaliou", jaAvaliou);
         model.addAttribute("generoNomes", mapaGeneros());
         model.addAttribute("usuarioNomes", mapaUsuarios()); // id -> nome do autor da crítica
@@ -110,21 +109,21 @@ public class FilmeController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // ---------- CREATE: abrir formulário vazio ----------
+    // ---------- CREATE (admin): abrir formulário vazio ----------
 
     @GetMapping("/novo")
     public String novo(Model model) {
         return abrirFormulario(new Filme(), model);
     }
 
-    // ---------- UPDATE: abrir formulário preenchido ----------
+    // ---------- UPDATE (admin): abrir formulário preenchido ----------
 
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         return abrirFormulario(filmeService.buscar(id), model);
     }
 
-    // ---------- CREATE/UPDATE: gravar (id vazio = novo; id preenchido = edição) ----------
+    // ---------- CREATE/UPDATE (admin): gravar (id vazio = novo; id preenchido = edição) ----------
 
     @PostMapping("/salvar")
     public String salvar(@ModelAttribute Filme filme,            // campos do formulário -> objeto Filme
@@ -160,7 +159,7 @@ public class FilmeController {
         }
     }
 
-    // ---------- DELETE ----------
+    // ---------- DELETE (admin) ----------
 
     @PostMapping("/{id}/excluir")
     public String excluir(@PathVariable Long id, RedirectAttributes redirect) {

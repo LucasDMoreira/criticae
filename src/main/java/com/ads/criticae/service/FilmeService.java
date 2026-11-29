@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -63,6 +64,14 @@ public class FilmeService {
     /** Regra de negócio principal: filmes mais bem avaliados. */
     public List<RankingFilme> ranking() {
         return rankingRepository.buscar(MIN_AVALIACOES_RANKING, TAMANHO_RANKING);
+    }
+
+    /**
+     * Média das notas de um filme (null se não houver avaliações).
+     * Usa o mesmo cálculo do ranking (feito no banco), para os dois nunca divergirem.
+     */
+    public BigDecimal mediaDoFilme(Long filmeId) {
+        return rankingRepository.mediaDoFilme(filmeId);
     }
 
     // ---------- Escrita ----------

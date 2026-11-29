@@ -9,12 +9,12 @@
 
     <!-- ===== Dados do filme ===== -->
     <section class="filme">
-            <!-- PNG do banco tem prioridade; sem ele, usa a URL. Sem nenhum dos dois, não mostra nada. -->
-            <img th:if="${temPoster or (filme.posterUrl != null and !#strings.isEmpty(filme.posterUrl))}"
-                th:src="${temPoster} ? @{/filmes/{id}/poster(id=${filme.id})} : ${filme.posterUrl}"
-                referrerpolicy="no-referrer"
-                onerror="this.style.display='none'"
-                alt="Pôster" class="poster">
+        <!-- PNG do banco tem prioridade; sem ele, usa a URL. Sem nenhum dos dois, não mostra nada. -->
+        <img th:if="${temPoster or (filme.posterUrl != null and !#strings.isEmpty(filme.posterUrl))}"
+             th:src="${temPoster} ? @{/filmes/{id}/poster(id=${filme.id})} : ${filme.posterUrl}"
+             referrerpolicy="no-referrer"
+             onerror="this.style.display='none'"
+             alt="Pôster" class="poster">
         <div>
             <h1 th:text="${filme.titulo} + ' (' + ${filme.ano} + ')'"></h1>
             <p th:if="${filme.duracao != null}" th:text="${filme.duracao} + ' min'"></p>
@@ -24,14 +24,16 @@
             </p>
             <p th:text="${filme.sinopse}"></p>
 
-            <!-- Média calculada no controller (null = sem avaliações) -->
+            <!-- Média calculada no banco (null = sem avaliações) -->
             <p th:if="${media != null}">
                 Média: <strong th:text="${#numbers.formatDecimal(media, 1, 2)}"></strong> ★
                 (<span th:text="${#lists.size(avaliacoes)}"></span> avaliações)
             </p>
             <p th:if="${media == null}">Ainda sem avaliações.</p>
 
-            <a th:href="@{/filmes/{id}/editar(id=${filme.id})}">Editar filme</a> ·
+            <!-- Editar o filme: só admin -->
+            <a th:if="${usuarioAdmin}" th:href="@{/filmes/{id}/editar(id=${filme.id})}">Editar filme</a>
+            <span th:if="${usuarioAdmin}">·</span>
             <a th:href="@{/filmes}">Voltar</a>
         </div>
     </section>
@@ -42,7 +44,7 @@
 
         <p th:if="${usuarioAtualId != null and jaAvaliou}">Você já avaliou este filme.</p>
 
-        <!-- O formulário só aparece com usuário escolhido e filme ainda não avaliado por ele -->
+        <!-- O formulário só aparece se o filme ainda não foi avaliado pelo usuário logado -->
         <form th:if="${usuarioAtualId != null and !jaAvaliou}"
               th:action="@{/filmes/{id}/avaliacoes(id=${filme.id})}" method="post">
             <label>Nota:
@@ -54,8 +56,8 @@
                     <option value="1">1 - Ruim</option>
                 </select>
             </label>
-            <label>Comentário:
-                <textarea name="comentario" rows="3"></textarea>
+            <label>Comentário (até 1000 caracteres):
+                <textarea name="comentario" rows="3" maxlength="1000"></textarea>
             </label>
             <button type="submit">Publicar</button>
         </form>
@@ -71,7 +73,7 @@
             <!-- '★'.repeat(n) desenha n estrelas -->
             <span class="estrelas" th:text="${'★'.repeat(a.nota)}"></span>
             <small th:text="${#temporals.format(a.data, 'dd/MM/yyyy HH:mm')}"></small>
-            <p th:text="${a.comentario}"></p>
+            <p th:if="${a.comentario != null}" th:text="${a.comentario}"></p>
 
             <!-- Editar/excluir aparecem só para o autor -->
             <div class="acoes" th:if="${a.usuarioId == usuarioAtualId}">

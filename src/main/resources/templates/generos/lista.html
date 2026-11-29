@@ -17,16 +17,21 @@
     </form>
 
     <table>
-        <thead><tr><th>Nome</th><th>Ações</th></tr></thead>
+        <thead>
+        <tr><th>Nome</th><th class="col-acoes">Ações</th></tr>
+        </thead>
         <tbody>
         <tr th:each="g : ${generos}">
             <td th:text="${g.nome}"></td>
-            <td class="acoes">
-                <a th:href="@{/generos/{id}/editar(id=${g.id})}">Editar</a>
-                <form th:action="@{/generos/{id}/excluir(id=${g.id})}" method="post"
-                      onsubmit="return confirm('Excluir este gênero?')">
-                    <button type="submit" class="perigo">Excluir</button>
-                </form>
+            <td class="col-acoes">
+                <!-- O flex fica no <div>, não no <td>, para a célula continuar alinhada -->
+                <div class="acoes">
+                    <a th:href="@{/generos/{id}/editar(id=${g.id})}">Editar</a>
+                    <form th:action="@{/generos/{id}/excluir(id=${g.id})}" method="post"
+                          onsubmit="return confirm('Excluir este gênero?')">
+                        <button type="submit" class="perigo">Excluir</button>
+                    </form>
+                </div>
             </td>
         </tr>
         </tbody>

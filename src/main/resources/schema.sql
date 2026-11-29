@@ -56,3 +56,7 @@ CREATE TABLE IF NOT EXISTS avaliacao (
     data       TIMESTAMP NOT NULL DEFAULT NOW(),
     UNIQUE (usuario_id, filme_id)
 );
+
+-- Perfil do usuário: TRUE = administrador (gerencia filmes e gêneros).
+-- Todo cadastro novo entra como FALSE; o admin é definido manualmente no banco.
+ALTER TABLE usuario ADD COLUMN IF NOT EXISTS admin BOOLEAN NOT NULL DEFAULT FALSE;

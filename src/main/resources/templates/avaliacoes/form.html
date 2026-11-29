@@ -17,8 +17,9 @@
                         th:selected="${n == avaliacao.nota}"></option>
             </select>
         </label>
-        <label>Comentário:
-            <textarea name="comentario" rows="4" th:text="${avaliacao.comentario}"></textarea>
+        <label>Comentário (até 1000 caracteres):
+            <textarea name="comentario" rows="4" maxlength="1000"
+                      th:text="${avaliacao.comentario}"></textarea>
         </label>
         <button type="submit">Salvar</button>
         <a th:href="@{/filmes/{id}(id=${avaliacao.filmeId})}">Cancelar</a>

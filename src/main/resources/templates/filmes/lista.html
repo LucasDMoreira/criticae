@@ -19,14 +19,21 @@
         </select>
         <button type="submit">Buscar</button>
         <a th:href="@{/filmes}">Limpar</a>
-        <a th:href="@{/filmes/novo}" class="botao">+ Novo filme</a>
+        <!-- Só admin cadastra filmes -->
+        <a th:if="${usuarioAdmin}" th:href="@{/filmes/novo}" class="botao">+ Novo filme</a>
     </form>
 
     <p th:if="${#lists.isEmpty(filmes)}">Nenhum filme encontrado.</p>
 
     <table th:unless="${#lists.isEmpty(filmes)}">
         <thead>
-        <tr><th>Título</th><th>Ano</th><th>Gêneros</th><th>Ações</th></tr>
+        <tr>
+            <th>Título</th>
+            <th>Ano</th>
+            <th>Gêneros</th>
+            <!-- Coluna de ações: só admin -->
+            <th class="col-acoes" th:if="${usuarioAdmin}">Ações</th>
+        </tr>
         </thead>
         <tbody>
         <tr th:each="f : ${filmes}">
@@ -37,13 +44,16 @@
                 <span class="tag" th:each="g : ${f.generos}"
                       th:text="${generoNomes.get(g.generoId())}"></span>
             </td>
-            <td class="acoes">
-                <a th:href="@{/filmes/{id}/editar(id=${f.id})}">Editar</a>
-                <!-- Exclusão é POST (nunca por link) e pede confirmação -->
-                <form th:action="@{/filmes/{id}/excluir(id=${f.id})}" method="post"
-                      onsubmit="return confirm('Excluir este filme e suas avaliações?')">
-                    <button type="submit" class="perigo">Excluir</button>
-                </form>
+            <td class="col-acoes" th:if="${usuarioAdmin}">
+                <!-- O flex fica no <div>, não no <td>, para a célula continuar alinhada -->
+                <div class="acoes">
+                    <a th:href="@{/filmes/{id}/editar(id=${f.id})}">Editar</a>
+                    <!-- Exclusão é POST (nunca por link) e pede confirmação -->
+                    <form th:action="@{/filmes/{id}/excluir(id=${f.id})}" method="post"
+                          onsubmit="return confirm('Excluir este filme e suas avaliações?')">
+                        <button type="submit" class="perigo">Excluir</button>
+                    </form>
+                </div>
             </td>
         </tr>
         </tbody>

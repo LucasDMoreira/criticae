@@ -10,8 +10,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * CRUD de avaliações. O autor é o usuário escolhido no menu (guardado na sessão).
- * As regras (nota 1-5, uma avaliação por filme, só o autor altera) estão no AvaliacaoService.
+ * CRUD de avaliações. O autor é o usuário logado (guardado na sessão).
+ * As regras (nota 1-5, comentário até 1000 caracteres, uma avaliação por filme,
+ * só o autor altera) estão no AvaliacaoService.
  */
 @Controller
 public class AvaliacaoController {
@@ -46,38 +47,37 @@ public class AvaliacaoController {
         return "avaliacoes/form";
     }
 
-    /** UPDATE: grava a edição. */
+    /** UPDATE: grava a edição. O service já confere se o usuário é o autor. */
     @PostMapping("/avaliacoes/{id}/atualizar")
     public String atualizar(@PathVariable Long id,
                             @RequestParam Integer nota,
                             @RequestParam(required = false) String comentario,
                             HttpSession session,
                             RedirectAttributes redirect) {
-        Avaliacao atual = service.buscarDoAutor(id, usuarioAtual(session)); // garante o autor
         try {
-            service.atualizar(id, usuarioAtual(session), nota, comentario);
+            Avaliacao salva = service.atualizar(id, usuarioAtual(session), nota, comentario);
             redirect.addFlashAttribute("sucesso", "Avaliação atualizada!");
+            return "redirect:/filmes/" + salva.getFilmeId();
         } catch (RegraNegocioException e) {
+            // Volta para o formulário de edição mostrando o erro
             redirect.addFlashAttribute("erro", e.getMessage());
+            return "redirect:/avaliacoes/" + id + "/editar";
         }
-        return "redirect:/filmes/" + atual.getFilmeId();
     }
 
-    /** DELETE: exclui a avaliação (só o autor). */
+    /** DELETE: exclui a avaliação (só o autor). O service devolve o id do filme para o redirect. */
     @PostMapping("/avaliacoes/{id}/excluir")
     public String excluir(@PathVariable Long id, HttpSession session, RedirectAttributes redirect) {
-        Long usuarioId = usuarioAtual(session);
-        Avaliacao atual = service.buscarDoAutor(id, usuarioId); // guarda o filme para o redirect
-        service.excluir(id, usuarioId);
+        Long filmeId = service.excluir(id, usuarioAtual(session));
         redirect.addFlashAttribute("sucesso", "Avaliação excluída.");
-        return "redirect:/filmes/" + atual.getFilmeId();
+        return "redirect:/filmes/" + filmeId;
     }
 
-    /** Lê o usuário escolhido no menu; sem escolha, lança erro de regra de negócio. */
+    /** Lê o usuário logado; sem login, lança erro de regra de negócio. */
     private Long usuarioAtual(HttpSession session) {
         Long id = (Long) session.getAttribute(GlobalControllerAdvice.SESSAO_USUARIO);
         if (id == null) {
-            throw new RegraNegocioException("Escolha quem você é no menu antes de avaliar");
+            throw new RegraNegocioException("Faça login para avaliar");
         }
         return id;
     }

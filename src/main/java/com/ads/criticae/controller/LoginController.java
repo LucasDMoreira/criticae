@@ -87,7 +87,7 @@ public class LoginController {
 
     // ---------- Auxiliar ----------
 
-    /** Guarda id e nome do usuário na sessão (é isso que o interceptor confere). */
+    /** Guarda id, nome e perfil do usuário na sessão (é isso que os interceptors conferem). */
     private void iniciarSessao(HttpServletRequest request, Usuario usuario) {
         // Troca o id da sessão ao logar (boa prática de segurança: evita "session fixation")
         request.getSession(true);
@@ -95,5 +95,6 @@ public class LoginController {
         HttpSession session = request.getSession();
         session.setAttribute(GlobalControllerAdvice.SESSAO_USUARIO, usuario.getId());
         session.setAttribute(GlobalControllerAdvice.SESSAO_NOME, usuario.getNome());
+        session.setAttribute(GlobalControllerAdvice.SESSAO_ADMIN, usuario.isAdmin());
     }
 }

@@ -17,9 +17,12 @@ import java.util.List;
  *  1. Nota de 1 a 5
  *  2. Um usuário avalia cada filme apenas uma vez
  *  3. Só o autor edita ou exclui a própria avaliação
+ *  4. Comentário com no máximo 1000 caracteres
  */
 @Service
 public class AvaliacaoService {
+
+    private static final int COMENTARIO_MAX = 1000;
 
     private final AvaliacaoRepository avaliacoes;
     private final FilmeRepository filmes;
@@ -40,6 +43,7 @@ public class AvaliacaoService {
     @Transactional
     public Avaliacao criar(Long usuarioId, Long filmeId, Integer nota, String comentario) {
         validarNota(nota);
+        String texto = validarComentario(comentario); // Regra 4
 
         if (!filmes.existsById(filmeId)) {
             throw new RegraNegocioException("Filme não encontrado");
@@ -56,7 +60,7 @@ public class AvaliacaoService {
         a.setUsuarioId(usuarioId);
         a.setFilmeId(filmeId);
         a.setNota(nota);
-        a.setComentario(comentario);
+        a.setComentario(texto);
         a.setData(LocalDateTime.now());
 
         try {
@@ -71,16 +75,19 @@ public class AvaliacaoService {
     @Transactional
     public Avaliacao atualizar(Long avaliacaoId, Long usuarioId, Integer nota, String comentario) {
         validarNota(nota);
-        Avaliacao a = buscarDoAutor(avaliacaoId, usuarioId); // Regra 3
+        String texto = validarComentario(comentario);         // Regra 4
+        Avaliacao a = buscarDoAutor(avaliacaoId, usuarioId);  // Regra 3
         a.setNota(nota);
-        a.setComentario(comentario);
+        a.setComentario(texto);
         return avaliacoes.save(a);
     }
 
+    /** Exclui a avaliação e devolve o id do filme (o controller usa para o redirect). */
     @Transactional
-    public void excluir(Long avaliacaoId, Long usuarioId) {
+    public Long excluir(Long avaliacaoId, Long usuarioId) {
         Avaliacao a = buscarDoAutor(avaliacaoId, usuarioId); // Regra 3
         avaliacoes.delete(a);
+        return a.getFilmeId();
     }
 
     /** Busca a avaliação e garante que pertence ao usuário informado. */
@@ -98,5 +105,18 @@ public class AvaliacaoService {
         if (nota == null || nota < 1 || nota > 5) {
             throw new RegraNegocioException("A nota deve ser de 1 a 5");
         }
+    }
+
+    /** Regra 4: vazio vira null; acima do limite é recusado. Devolve o texto já sem espaços nas pontas. */
+    private String validarComentario(String comentario) {
+        if (comentario == null || comentario.isBlank()) {
+            return null;
+        }
+        String limpo = comentario.trim();
+        if (limpo.length() > COMENTARIO_MAX) {
+            throw new RegraNegocioException(
+                    "O comentário deve ter no máximo " + COMENTARIO_MAX + " caracteres");
+        }
+        return limpo;
     }
 }

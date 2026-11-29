@@ -189,3 +189,8 @@ input[type=file]::file-selector-button:hover { border-color: var(--destaque); }
 }
 .caixa-login button { width: 100%; margin: 4px 0 0; }
 .caixa-login p { color: var(--texto-suave); font-size: 0.9rem; }
+
+/* ---------- Coluna "Ações" das tabelas ---------- */
+/* Estreita, encostada na direita; o título acompanha os botões */
+th.col-acoes { text-align: right; width: 1%; white-space: nowrap; }
+td.col-acoes { width: 1%; white-space: nowrap; }

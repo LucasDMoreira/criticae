@@ -28,8 +28,8 @@ public class UsuarioService {
 
     /**
      * Login: confere e-mail e senha.
-     * A mensagem de erro é a mesma nos dois casos (e-mail inexistente ou senha errada),
-     * para não revelar a quem está de fora quais e-mails têm conta.
+     * A mensagem de erro é a mesma em todos os casos (e-mail inexistente, senha errada
+     * ou senha longa demais), para não revelar a quem está de fora quais e-mails têm conta.
      */
     @Transactional
     public Usuario entrar(String email, String senha) {
@@ -38,12 +38,18 @@ public class UsuarioService {
             throw new RegraNegocioException("Informe o e-mail e a senha");
         }
 
+        // Senha acima do limite nunca é válida: recusa ANTES de calcular o hash (que é lento),
+        // evitando que alguém sobrecarregue o servidor enviando senhas gigantes.
+        if (senha.length() > SENHA_MAX) {
+            throw new RegraNegocioException("E-mail ou senha incorretos");
+        }
+
         Usuario usuario = repository.findByEmailIgnoreCase(emailLimpo)
                 .orElseThrow(() -> new RegraNegocioException("E-mail ou senha incorretos"));
 
+        // TODO(DEPLOY): REMOVER ESTE BLOCO ANTES DE PUBLICAR.
         // CONTA ANTIGA (criada antes da senha existir): a primeira senha digitada vira a
-        // senha da conta. Solução TEMPORÁRIA de migração; remova este bloco quando
-        // todas as contas antigas tiverem senha.
+        // senha da conta. Solução TEMPORÁRIA de migração; é uma brecha de segurança.
         if (usuario.getSenhaHash() == null) {
             validarSenha(senha);
             usuario.setSenhaHash(SenhaUtil.gerarHash(senha));
@@ -56,7 +62,7 @@ public class UsuarioService {
         return usuario;
     }
 
-    /** Cadastro com nome, e-mail e senha (com confirmação). */
+    /** Cadastro com nome, e-mail e senha (com confirmação). O novo usuário nunca nasce admin. */
     @Transactional
     public Usuario cadastrar(String nome, String email, String senha, String confirmacao) {
         if (nome == null || nome.isBlank()) {
@@ -89,7 +95,7 @@ public class UsuarioService {
         u.setNome(nome.trim());
         u.setEmail(emailLimpo);
         u.setSenhaHash(SenhaUtil.gerarHash(senha)); // só o hash é gravado
-        return repository.save(u);
+        return repository.save(u);                  // admin = false (padrão)
     }
 
     /** Regra de tamanho da senha. */
