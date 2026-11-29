@@ -2,12 +2,13 @@ spring:
   application:
     name: criticae
 
-  # Conexão com o PostgreSQL local.
-  # DB_PASSWORD vem de variável de ambiente; se não existir, usa o valor após os ":".
+  # Conexão com o PostgreSQL. Tudo vem de variáveis de ambiente.
+  # Host, porta, banco e usuário têm valor padrão (ambiente local).
+  # A senha NÃO tem padrão: sem DB_PASSWORD o app não sobe, e nenhuma senha fica no código.
   datasource:
-    url: jdbc:postgresql://localhost/criticae
-    username: postgres
-    password: ${DB_PASSWORD:teste_aqui}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:criticae}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD}
 
   # Executa schema.sql (cria tabelas) e depois data.sql (dados iniciais) ao subir.
   sql:
@@ -21,9 +22,18 @@ spring:
       max-request-size: 2MB
 
 server:
+  # O Render define a porta pela variável PORT.
+  port: ${PORT:8080}
+
+  # Atrás do proxy do Render (HTTPS), usa os cabeçalhos X-Forwarded-* para
+  # montar os redirecionamentos com https:// em vez de http://.
+  forward-headers-strategy: native
+
   servlet:
     session:
       cookie:
-        # O navegador não envia o cookie de sessão em requisições vindas de outros sites
+        # O navegador não envia o cookie em requisições vindas de outros sites
         # (proteção básica contra CSRF).
         same-site: lax
+        # true só com HTTPS (no Render). Local fica false.
+        secure: ${COOKIE_SECURE:false}

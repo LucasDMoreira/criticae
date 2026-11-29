@@ -32,10 +32,10 @@ public class UsuarioService {
 
     /**
      * Login: confere e-mail e senha.
-     * A mensagem de erro é a mesma em todos os casos (e-mail inexistente, senha errada
-     * ou senha longa demais), para não revelar a quem está de fora quais e-mails têm conta.
+     * A mensagem de erro é a mesma em todos os casos (e-mail inexistente, senha errada,
+     * conta sem senha ou senha longa demais), para não revelar quais e-mails têm conta.
      */
-    @Transactional
+    @Transactional(readOnly = true)
     public Usuario entrar(String email, String senha) {
         String emailLimpo = normalizar(email);
         if (emailLimpo.isEmpty() || senha == null || senha.isEmpty()) {
@@ -51,15 +51,8 @@ public class UsuarioService {
         Usuario usuario = repository.findByEmailIgnoreCase(emailLimpo)
                 .orElseThrow(() -> new RegraNegocioException("E-mail ou senha incorretos"));
 
-        // TODO(DEPLOY): REMOVER ESTE BLOCO ANTES DE PUBLICAR.
-        // CONTA ANTIGA (criada antes da senha existir): a primeira senha digitada vira a
-        // senha da conta. Solução TEMPORÁRIA de migração; é uma brecha de segurança.
-        if (usuario.getSenhaHash() == null) {
-            validarSenha(senha);
-            usuario.setSenhaHash(SenhaUtil.gerarHash(senha));
-            return repository.save(usuario);
-        }
-
+        // SenhaUtil.conferir devolve false se a conta não tiver hash (senha_hash nulo),
+        // então uma conta sem senha NUNCA consegue entrar.
         if (!SenhaUtil.conferir(senha, usuario.getSenhaHash())) {
             throw new RegraNegocioException("E-mail ou senha incorretos");
         }
